@@ -4,6 +4,9 @@ services:
       context: .
       args:
         nginx_port: 8888
+        # Bust the apt cache to pull latest security patches:
+        #   APT_REFRESH=$(date +%Y%m%d%H%M) docker compose build
+        APT_REFRESH: ${APT_REFRESH:-unset}
     ports:
       - "8888:8888"
     env_file:

@@ -7,7 +7,15 @@ ENV EMAIL_CREDENTIALS_FILE=common_static/files/credentials.json
 ENV EMAIL_TOKEN_FILE=common_static/files/token_email.pickle
 ENV EMAIL_RECIPIENT_LIST=NOONE@gmail.com,
 
-RUN apt-get update && \
+# Cache-bust for the apt layer below. Pass a changing value
+# (e.g. --build-arg APT_REFRESH=$(date +%Y%m%d)) to force a fresh
+# apt-get update + upgrade so security patches are always pulled in
+# on rebuild, without needing `docker build --no-cache`.
+ARG APT_REFRESH=unset
+
+RUN echo "apt refresh: $APT_REFRESH" && \
+    apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
         python3-pip \
         build-essential \
