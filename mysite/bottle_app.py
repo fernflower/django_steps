@@ -129,18 +129,33 @@ def index():
 @bottle.route("/contact_me", method="POST")
 def send_mail():
     data = bottle.request.forms
-    service = utils.get_gmail_service(config.get("mail", "EMAIL_TOKEN_FILE"),
-                                      config.get("mail", "EMAIL_CREDENTIALS_FILE"))
+    try:
+        service = utils.get_gmail_service(config.get("mail", "EMAIL_TOKEN_FILE"),
+                                          config.get("mail", "EMAIL_CREDENTIALS_FILE"))
+    except Exception as e:
+        # Token/credentials problem: don't leak a traceback, let the
+        # frontend show the "try again later" message (non-2xx).
+        LOG.error("could not init gmail service: {}".format(e))
+        return bottle.HTTPResponse(status=503, body="mail service unavailable")
+
     to_addrs = [addr.strip() for addr in config.get("mail", "EMAIL_RECIPIENT_LIST").split(',') if addr.strip()]
     subject = ("A message from %(email)s AKA %(name)s (%(phone)s)" %
                {"name": data.name,
                 "phone": data.phone,
                 "email": data.email})
+    sent = 0
     for addr in to_addrs:
         try:
             utils.send_mail(addr, subject, data.message, service)
+            sent += 1
         except Exception as e:
             LOG.error("failed to send email to {}: {}".format(addr, e))
+
+    if sent == 0:
+        # Every recipient failed -> report failure so the user sees the
+        # error message instead of a false "message sent".
+        return bottle.HTTPResponse(status=502, body="mail delivery failed")
+    return bottle.HTTPResponse(status=200, body="ok")
 
 
 app = bottle.default_app()
