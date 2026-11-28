@@ -1,9 +1,9 @@
 jinja2==3.1.6
-configparser
-bottle
-babel
-uwsgi
-google-api-python-client
-google-auth
-google-auth-httplib2
-google-auth-oauthlib
+configparser==7.3.0
+bottle==0.13.5
+babel==2.19.0
+uwsgi==2.0.31
+google-api-python-client==2.202.0
+google-auth==2.63.1
+google-auth-httplib2==0.4.4
+google-auth-oauthlib==1.5.0

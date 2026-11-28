@@ -1,4 +1,3 @@
-version: '3'
 services:
   blog-max:
     build:
@@ -9,5 +8,10 @@ services:
       - "8888:8888"
     env_file:
       - blog.env
+    # compile translation .mo files on every start, then run normal startup
+    entrypoint:
+      - /bin/bash
+      - -c
+      - cd /django_steps/mysite && /venv/bin/pybabel compile -f -d ./locale && exec /django_steps/entrypoint.sh
     volumes:
       - ./files:/django_steps/mysite/common_static/files:Z
