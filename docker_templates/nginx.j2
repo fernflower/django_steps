@@ -51,6 +51,11 @@ server {
         alias /django_steps/mysite/common_static/;
     }
 
+    # serve the privacy policy at a clean top-level URL (for OAuth consent)
+    location = /privacy.html {
+        alias /django_steps/mysite/common_static/privacy.html;
+    }
+
     location / {
         uwsgi_pass unix:///django_steps/mysite/mysite.sock; 
         include uwsgi_params;
