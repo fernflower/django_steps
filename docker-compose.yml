@@ -1,13 +1,20 @@
-version: '3'
 services:
   blog-max:
     build:
       context: .
       args:
         nginx_port: 8888
+        # Bust the apt cache to pull latest security patches:
+        #   APT_REFRESH=$(date +%Y%m%d%H%M) docker compose build
+        APT_REFRESH: ${APT_REFRESH:-unset}
     ports:
       - "8888:8888"
     env_file:
       - blog.env
+    # compile translation .mo files on every start, then run normal startup
+    entrypoint:
+      - /bin/bash
+      - -c
+      - cd /django_steps/mysite && /venv/bin/pybabel compile -f -d ./locale && exec /django_steps/entrypoint.sh
     volumes:
       - ./files:/django_steps/mysite/common_static/files:Z

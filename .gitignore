@@ -8,3 +8,9 @@ mysite/static
 secret_vars.yml
 secret.yml
 blog.env
+
+# OAuth / Google API secrets - never commit
+client_secret_*.json
+files/credentials.json
+files/credentials.json.old
+files/*.pickle
